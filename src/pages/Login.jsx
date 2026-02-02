@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { LogIn, Lock, User, AlertCircle } from 'lucide-react';
+import { LogIn, Lock, User, AlertCircle, Sparkles, ArrowRight } from 'lucide-react';
 
 const Login = () => {
     const [username, setUsername] = useState('');
@@ -32,80 +32,117 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-neutral-50 to-primary-50 p-4 relative overflow-hidden">
-            {/* Background Decor */}
-            <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-primary-200/30 rounded-full blur-[100px]" />
-            <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-blue-200/30 rounded-full blur-[100px]" />
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-white to-gray-50 p-4 relative overflow-hidden">
+            {/* Decorative Background Elements */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <div className="absolute -top-40 -right-40 w-80 h-80 bg-gray-900/5 rounded-full blur-3xl"></div>
+                <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gray-900/5 rounded-full blur-3xl"></div>
+            </div>
 
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="max-w-md w-full glass-card p-8 z-10"
+                className="max-w-md w-full relative z-10"
             >
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary-700 to-primary-500 mb-2">DocuMind</h1>
-                    <p className="text-neutral-500">Đăng nhập vào trợ lý thông minh của bạn</p>
+                {/* Card */}
+                <div className="bg-white border border-gray-200 rounded-3xl shadow-2xl p-8 sm:p-10">
+                    {/* Header */}
+                    <div className="text-center mb-8">
+                        <motion.div
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
+                            className="flex justify-center mb-6"
+                        >
+                            <div className="relative">
+                                <div className="w-16 h-16 bg-gradient-to-br from-gray-900 to-gray-700 rounded-2xl flex items-center justify-center shadow-xl">
+                                    <Sparkles size={32} className="text-white" strokeWidth={2} />
+                                </div>
+                                <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-white animate-pulse"></div>
+                            </div>
+                        </motion.div>
+                        <h1 className="text-3xl font-bold text-gray-900 mb-2">Chào mừng trở lại</h1>
+                        <p className="text-gray-600">Đăng nhập để tiếp tục vào DocuMind</p>
+                    </div>
+
+                    {/* Error Alert */}
+                    {error && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl flex items-start gap-3 text-sm"
+                        >
+                            <AlertCircle size={18} className="shrink-0 mt-0.5" />
+                            <span>{error}</span>
+                        </motion.div>
+                    )}
+
+                    {/* Form */}
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        <div className="space-y-2">
+                            <label className="block text-sm font-semibold text-gray-700">Tên đăng nhập</label>
+                            <div className="relative group">
+                                <User className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-gray-700 transition-colors" size={18} />
+                                <input
+                                    type="text"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                    required
+                                    className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all placeholder:text-gray-400 font-medium"
+                                    placeholder="Nhập tên đăng nhập của bạn"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="block text-sm font-semibold text-gray-700">Mật khẩu</label>
+                            <div className="relative group">
+                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-gray-700 transition-colors" size={18} />
+                                <input
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    required
+                                    className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all placeholder:text-gray-400 font-medium"
+                                    placeholder="••••••••"
+                                />
+                            </div>
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="group relative w-full py-3.5 bg-gradient-to-r from-gray-900 to-gray-800 hover:from-gray-800 hover:to-gray-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 overflow-hidden"
+                        >
+                            <span className="absolute inset-0 bg-gradient-to-r from-gray-800 to-gray-900 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                            {loading ? (
+                                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            ) : (
+                                <>
+                                    <span className="relative z-10">Đăng nhập</span>
+                                    <ArrowRight size={18} className="relative z-10 group-hover:translate-x-1 transition-transform" />
+                                </>
+                            )}
+                        </button>
+                    </form>
+
+                    {/* Footer */}
+                    <div className="mt-8 pt-6 border-t border-gray-100">
+                        <p className="text-center text-gray-600 text-sm">
+                            Chưa có tài khoản?{' '}
+                            <Link to="/register" className="text-gray-900 font-semibold hover:underline inline-flex items-center gap-1">
+                                Tạo tài khoản
+                                <ArrowRight size={14} />
+                            </Link>
+                        </p>
+                    </div>
                 </div>
 
-                {error && (
-                    <div className="mb-6 p-3 bg-red-50 border border-red-200 text-red-600 rounded-xl flex items-center gap-2 text-sm">
-                        <AlertCircle size={16} />
-                        {error}
-                    </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="space-y-5">
-                    <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-neutral-700 ml-1">Tên đăng nhập</label>
-                        <div className="relative">
-                            <User className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
-                            <input
-                                type="text"
-                                value={username}
-                                onChange={(e) => setUsername(e.target.value)}
-                                required
-                                className="w-full pl-10 pr-4 py-3 bg-white/50 border border-neutral-200 rounded-xl focus:border-primary-400 focus:ring-[3px] focus:ring-primary-100 outline-none transition-all placeholder:text-neutral-400"
-                                placeholder="Nhập tên đăng nhập"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-neutral-700 ml-1">Mật khẩu</label>
-                        <div className="relative">
-                            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
-                            <input
-                                type="password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                                className="w-full pl-10 pr-4 py-3 bg-white/50 border border-neutral-200 rounded-xl focus:border-primary-400 focus:ring-[3px] focus:ring-primary-100 outline-none transition-all placeholder:text-neutral-400"
-                                placeholder="••••••••"
-                            />
-                        </div>
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full py-3 bg-neutral-900 hover:bg-neutral-800 text-white font-medium rounded-xl shadow-lg shadow-neutral-500/20 active:scale-[0.98] transition-all disabled:opacity-70 flex items-center justify-center gap-2"
-                    >
-                        {loading ? (
-                            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        ) : (
-                            <>
-                                <span>Đăng nhập</span>
-                                <LogIn size={18} />
-                            </>
-                        )}
-                    </button>
-
-                    <p className="text-center text-neutral-500 text-sm mt-6">
-                        Chưa có tài khoản?{' '}
-                        <Link to="/register" className="text-primary-600 hover:text-primary-800 font-medium">Tạo tài khoản</Link>
-                    </p>
-                </form>
+                {/* Bottom Text */}
+                <p className="text-center text-gray-500 text-xs mt-6">
+                    Được bảo vệ bởi bảo mật cấp doanh nghiệp
+                </p>
             </motion.div>
         </div>
     );

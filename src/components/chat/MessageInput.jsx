@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Paperclip, X } from 'lucide-react';
+import { Send, Paperclip } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const MessageInput = ({ onSend, disabled, placeholder = "Hỏi DocuMind bất cứ điều gì..." }) => {
@@ -33,18 +33,16 @@ const MessageInput = ({ onSend, disabled, placeholder = "Hỏi DocuMind bất c�
 
     return (
         <div className="w-full max-w-3xl mx-auto px-4 pb-6">
-            <motion.form
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
+            <form
                 onSubmit={handleSubmit}
                 className="relative group"
             >
-                <div className="relative flex items-end gap-2 p-2 bg-surface rounded-3xl border border-neutral-200 shadow-[0_8px_30px_rgb(0,0,0,0.04)] focus-within:shadow-[0_8px_30px_rgb(0,0,0,0.08)] focus-within:border-primary-300 transition-all duration-300">
+                <div className="relative flex items-end gap-2 p-2 bg-white rounded-2xl border border-neutral-300 shadow-sm focus-within:shadow-md focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500 transition-all duration-200">
 
                     <button
                         type="button"
-                        className="p-3 text-neutral-400 hover:text-primary-600 hover:bg-primary-50 rounded-full transition-colors mb-[1px]"
-                        title="Đính kèm tệp (Sắp ra mắt)"
+                        className="p-2.5 text-neutral-400 hover:text-primary-600 hover:bg-neutral-100 rounded-xl transition-colors mb-[1px]"
+                        title="Đính kèm file (Sắp ra mắt)"
                         disabled
                     >
                         <Paperclip size={20} />
@@ -55,35 +53,37 @@ const MessageInput = ({ onSend, disabled, placeholder = "Hỏi DocuMind bất c�
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         onKeyDown={handleKeyDown}
-                        placeholder={placeholder}
+                        placeholder="Hỏi DocuMind bất cứ điều gì..."
                         disabled={disabled}
                         rows={1}
-                        className="flex-1 max-h-[120px] py-3 bg-transparent border-none outline-none resize-none text-neutral-700 placeholder:text-neutral-400 text-base"
-                        style={{ minHeight: '48px' }}
+                        className="flex-1 max-h-[120px] py-2.5 bg-transparent border-none outline-none resize-none text-neutral-800 placeholder:text-neutral-400 text-base"
+                        style={{ minHeight: '44px' }}
                     />
 
                     <AnimatePresence>
-                        {message.trim() && (
+                        {message.trim() ? (
                             <motion.button
                                 initial={{ scale: 0.8, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
                                 exit={{ scale: 0.8, opacity: 0 }}
                                 type="submit"
                                 disabled={disabled}
-                                className="p-3 bg-neutral-900 text-white rounded-full hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed shadow-md transition-all mb-[1px]"
+                                className="p-2.5 bg-primary-600 text-white rounded-xl hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all mb-[1px]"
                             >
                                 <Send size={18} />
                             </motion.button>
+                        ) : (
+                            <div className="w-[42px]" /> // Spacer to prevent jumping
                         )}
                     </AnimatePresence>
                 </div>
 
                 <div className="text-center mt-2">
-                    <p className="text-[10px] text-neutral-400">
-                        AI có thể mắc lỗi. Vui lòng kiểm tra lại thông tin quan trọng.
+                    <p className="text-[10px] text-neutral-400 uppercase tracking-wide font-medium">
+                        AI có thể mắc lỗi. Hãy kiểm tra lại thông tin quan trọng.
                     </p>
                 </div>
-            </motion.form>
+            </form>
         </div>
     );
 };

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Database, FileText, Users, Activity } from 'lucide-react';
+import { Database, FileText, Users, Activity, Layers, ArrowLeft } from 'lucide-react';
 import DocumentUpload from '../components/admin/DocumentUpload';
 import DocumentList from '../components/admin/DocumentList';
 import { adminService } from '../services/api';
@@ -34,25 +34,41 @@ const AdminDashboard = () => {
     };
 
     return (
-        <div className="max-w-6xl mx-auto space-y-8 pb-10">
-            <div className="flex flex-col gap-2">
-                <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                    Quản lý Cơ sở Tri thức
-                </h1>
-                <p className="text-white/60">Tải lên và quản lý tài liệu cho quá trình xử lý RAG</p>
+        <div className="max-w-7xl mx-auto space-y-8 p-4 sm:p-6 md:p-10 pb-20 bg-white">
+            <div className="flex flex-col gap-4 border-b-2 border-black pb-6">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="p-2 bg-white border-2 border-black rounded-lg text-black">
+                            <Layers size={24} />
+                        </div>
+                        <h1 className="text-2xl sm:text-3xl font-bold text-black tracking-tight">
+                            Kho Tri Thức
+                        </h1>
+                    </div>
+                    <button
+                        onClick={() => window.location.href = '/'}
+                        className="text-sm font-medium text-gray-500 hover:text-black transition-colors flex items-center gap-1"
+                    >
+                        <ArrowLeft size={16} />
+                        Quay lại Chat
+                    </button>
+                </div>
+                <p className="text-gray-600 max-w-2xl ml-0 sm:ml-11 text-sm sm:text-base">
+                    Quản lý tài liệu và tài nguyên cho hệ thống xử lý RAG.
+                </p>
             </div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
                 <StatCard
                     icon={<FileText size={24} />}
-                    label="Tổng số tài liệu"
+                    label="Tổng số Tài liệu"
                     value={stats.totalDocuments}
                     color="blue"
                 />
                 <StatCard
                     icon={<Database size={24} />}
-                    label="Đã xử lý & Sẵn sàng"
+                    label="Hoàn tất xử lý"
                     value={stats.processedDocuments}
                     color="green"
                 />
@@ -65,18 +81,18 @@ const AdminDashboard = () => {
             </div>
 
             {/* Main Content Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
                 {/* Upload Section - Only for Admin */}
                 {isAdmin && (
                     <div className="lg:col-span-1">
                         <motion.div
-                            initial={{ opacity: 0, y: 20 }}
+                            initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 h-full"
+                            className="bg-white border-2 border-black rounded-lg shadow-lg p-4 sm:p-6 h-full"
                         >
-                            <h2 className="text-xl font-semibold text-white/90 mb-6 flex items-center gap-2">
-                                <Activity size={20} className="text-blue-400" />
-                                Tải lên nội dung mới
+                            <h2 className="text-base sm:text-lg font-bold text-black mb-4 sm:mb-6 flex items-center gap-2 border-b-2 border-gray-200 pb-3 sm:pb-4">
+                                <Activity size={20} className="text-black" />
+                                Tải lên Nội dung Mới
                             </h2>
                             <DocumentUpload onUploadSuccess={handleUploadSuccess} />
                         </motion.div>
@@ -86,10 +102,10 @@ const AdminDashboard = () => {
                 {/* List Section */}
                 <div className={isAdmin ? "lg:col-span-2" : "lg:col-span-3"}>
                     <motion.div
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
-                        className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 min-h-[500px]"
+                        className="bg-white border-2 border-black rounded-lg shadow-lg p-4 sm:p-6 min-h-[500px]"
                     >
                         <DocumentList refreshTrigger={refreshList} />
                     </motion.div>
@@ -101,24 +117,29 @@ const AdminDashboard = () => {
 
 const StatCard = ({ icon, label, value, color }) => {
     const colors = {
-        blue: "bg-blue-500/10 text-blue-400",
-        green: "bg-green-500/10 text-green-400",
-        purple: "bg-purple-500/10 text-purple-400"
+        blue: "bg-blue-50 border-blue-600",
+        green: "bg-green-50 border-green-600",
+        purple: "bg-purple-50 border-purple-600"
+    };
+
+    const iconColors = {
+        blue: "text-blue-600",
+        green: "text-green-600",
+        purple: "text-purple-600"
     };
 
     return (
-        <motion.div
-            whileHover={{ y: -5 }}
-            className="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl flex items-center gap-4"
-        >
-            <div className={`p-4 rounded-xl ${colors[color] || colors.blue}`}>
-                {icon}
+        <div className="bg-white border-2 border-black p-4 sm:p-6 rounded-lg shadow-lg flex items-center gap-3 sm:gap-5 hover:shadow-xl transition-all">
+            <div className={`p-3 sm:p-4 rounded-lg border-2 ${colors[color] || colors.blue}`}>
+                <div className={iconColors[color] || iconColors.blue}>
+                    {icon}
+                </div>
             </div>
             <div>
-                <p className="text-white/50 text-sm font-medium">{label}</p>
-                <h3 className="text-2xl font-bold text-white/90">{value}</h3>
+                <p className="text-gray-600 text-xs sm:text-sm font-bold mb-1">{label}</p>
+                <h3 className="text-2xl sm:text-3xl font-bold text-black tracking-tight">{value}</h3>
             </div>
-        </motion.div>
+        </div>
     );
 };
 

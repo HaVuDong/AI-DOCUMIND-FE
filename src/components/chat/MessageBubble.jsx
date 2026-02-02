@@ -18,18 +18,18 @@ const MessageBubble = ({ message, isUser }) => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             className={clsx(
-                "flex gap-4 max-w-4xl mx-auto w-full mb-8",
+                "flex gap-4 max-w-4xl mx-auto w-full mb-6",
                 isUser ? "flex-row-reverse" : "flex-row"
             )}
         >
             {/* Avatar */}
             <div className={clsx(
-                "w-10 h-10 rounded-full flex items-center justify-center shrink-0 shadow-sm",
+                "w-8 h-8 rounded-full flex items-center justify-center shrink-0 border",
                 isUser
-                    ? "bg-neutral-800 text-white"
-                    : "bg-surface border border-primary-200 text-primary-600"
+                    ? "bg-primary-100 border-primary-200 text-primary-700"
+                    : "bg-white border-neutral-200 text-primary-600"
             )}>
-                {isUser ? <User size={20} /> : <Bot size={20} />}
+                {isUser ? <User size={16} /> : <Bot size={16} />}
             </div>
 
             {/* Message Content */}
@@ -38,16 +38,16 @@ const MessageBubble = ({ message, isUser }) => {
                 isUser ? "items-end flex flex-col" : "items-start"
             )}>
                 <div className={clsx(
-                    "rounded-2xl p-5 shadow-sm text-sm md:text-base leading-relaxed overflow-hidden relative group border transition-all duration-200",
+                    "rounded-xl p-4 shadow-sm text-sm md:text-base leading-relaxed overflow-hidden relative group border transition-all duration-200",
                     isUser
-                        ? "bg-neutral-900 border-neutral-800 text-white rounded-tr-sm"
-                        : "bg-white border-neutral-200 text-neutral-800 rounded-tl-sm hover:shadow-md hover:border-blue-200"
+                        ? "bg-primary-600 border-primary-700 text-white rounded-tr-sm"
+                        : "bg-white border-neutral-200 text-neutral-800 rounded-tl-sm hover:border-neutral-300"
                 )}>
                     {/* Copy Button */}
                     {!isUser && (
                         <button
                             onClick={handleCopy}
-                            className="absolute top-2 right-2 p-1.5 text-neutral-400 hover:text-primary-500 bg-white/80 hover:bg-white rounded-lg opacity-0 group-hover:opacity-100 transition-all shadow-sm z-10"
+                            className="absolute top-2 right-2 p-1.5 text-neutral-400 hover:text-primary-600 bg-white border border-neutral-200 hover:border-primary-200 rounded-md opacity-0 group-hover:opacity-100 transition-all shadow-sm z-10"
                             title="Copy to clipboard"
                         >
                             {copied ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
@@ -72,7 +72,7 @@ const MessageBubble = ({ message, isUser }) => {
                     />
                 )}
 
-                <div className="text-[10px] text-neutral-400 mt-2 px-1">
+                <div className="text-[10px] text-neutral-400 mt-1 px-1">
                     {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </div>
             </div>
@@ -103,7 +103,7 @@ const SourceChips = ({ sources, confidence, onViewSource }) => {
         <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
-            className="mt-3 ml-2 space-y-2"
+            className="mt-2 ml-1 space-y-2"
         >
             <div className="flex flex-wrap gap-2">
                 {parsedSources.slice(0, 3).map((doc, idx) => {
@@ -118,7 +118,7 @@ const SourceChips = ({ sources, confidence, onViewSource }) => {
                     return (<div
                         key={idx}
                         onClick={() => onViewSource && onViewSource(docId, docName)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-neutral-200 rounded-lg shadow-sm text-xs font-medium text-neutral-600 hover:border-primary-300 hover:text-primary-700 transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-neutral-200 rounded-md shadow-sm text-xs font-medium text-neutral-600 hover:border-primary-300 hover:text-primary-700 transition-colors cursor-pointer"
                         title="Click to view full content"
                     >
                         <FileText size={12} className="text-primary-500" />
@@ -127,7 +127,7 @@ const SourceChips = ({ sources, confidence, onViewSource }) => {
                     );
                 })}
                 {parsedSources.length > 3 && (
-                    <div className="px-3 py-1.5 bg-neutral-50 text-xs text-neutral-500 rounded-lg">
+                    <div className="px-2.5 py-1.5 bg-neutral-100 text-xs text-neutral-500 rounded-md border border-neutral-200">
                         +{parsedSources.length - 3} more
                     </div>
                 )}
@@ -135,7 +135,7 @@ const SourceChips = ({ sources, confidence, onViewSource }) => {
 
             {confidence > 0 && (
                 <div className="flex items-center gap-2 text-xs text-neutral-400 pl-1">
-                    <Sparkles size={12} className="text-amber-400" />
+                    <Sparkles size={12} className="text-amber-500" />
                     <span>Confidence: {Math.round(confidence * 100)}%</span>
                 </div>
             )}

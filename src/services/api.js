@@ -208,52 +208,23 @@ export const chatService = {
 // Admin endpoints
 export const adminService = {
     uploadDocument: async (file) => {
-        try {
-            const formData = new FormData();
-            formData.append('file', file);
-            const response = await api.post('/admin/documents/upload', formData, {
-                headers: { 'Content-Type': 'multipart/form-data' },
-            });
-            return response.data.data;
-        } catch (error) {
-            if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
-                return {
-                    id: Date.now(),
-                    originalFilename: file.name,
-                    processed: true,
-                    fileSizeFormatted: (file.size / 1024).toFixed(2) + ' KB'
-                };
-            }
-            throw error;
-        }
+        const formData = new FormData();
+        formData.append('file', file);
+        const response = await api.post('/admin/documents/upload', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        return response.data.data;
     },
     getAllDocuments: async () => {
-        try {
-            const response = await api.get('/admin/documents');
-            return response.data.data;
-        } catch (error) {
-            if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') return [];
-            throw error;
-        }
+        const response = await api.get('/admin/documents');
+        return response.data.data;
     },
     deleteDocument: async (id) => {
-        try {
-            await api.delete(`/admin/documents/${id}`);
-        } catch (error) {
-            if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') return;
-            throw error;
-        }
+        await api.delete(`/admin/documents/${id}`);
     },
     getStatistics: async () => {
-        try {
-            const response = await api.get('/admin/statistics');
-            return response.data.data;
-        } catch (error) {
-            if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
-                return { totalUsers: 1, totalDocuments: 0, processedDocuments: 0 };
-            }
-            throw error;
-        }
+        const response = await api.get('/admin/statistics');
+        return response.data.data;
     }
 };
 

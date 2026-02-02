@@ -2,7 +2,8 @@ import React, { useRef, useEffect } from 'react';
 import MessageBubble from './MessageBubble';
 import MessageInput from './MessageInput';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot } from 'lucide-react';
+import { Bot, FileText, LayoutDashboard, Terminal } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 
 const ChatArea = ({
     messages,
@@ -12,6 +13,7 @@ const ChatArea = ({
     onViewSource
 }) => {
     const messagesEndRef = useRef(null);
+    const { user } = useAuth();
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -22,47 +24,44 @@ const ChatArea = ({
     }, [messages, loading]);
 
     return (
-        <div className="flex-1 flex flex-col h-full bg-background relative overflow-hidden">
+        <div className="flex-1 flex flex-col h-full bg-neutral-50/50 relative overflow-hidden">
             {/* Messages Area */}
             <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 custom-scrollbar scroll-smooth">
 
                 {isNewSession && messages.length === 0 && (
                     <motion.div
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, ease: "easeOut" }}
-                        className="h-full flex flex-col items-center justify-center text-center max-w-3xl mx-auto space-y-10 px-4"
+                        transition={{ duration: 0.5 }}
+                        className="h-full flex flex-col items-center justify-center text-center max-w-2xl mx-auto space-y-8 px-4"
                     >
-                        <div className="relative group">
-                            <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-                            <div className="relative w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-xl border border-white/50">
-                                <Bot size={48} className="text-blue-600" />
-                            </div>
+                        <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-neutral-200">
+                            <Bot size={32} className="text-primary-600" />
                         </div>
 
-                        <div className="space-y-4">
-                            <h1 className="text-4xl md:text-5xl font-bold text-neutral-800 tracking-tight">
-                                Tôi có thể giúp gì cho bạn hôm nay?
+                        <div className="space-y-3">
+                            <h1 className="text-3xl font-bold text-neutral-900 tracking-tight">
+                                Hello, {user?.fullName?.split(' ')[0] || 'User'}
                             </h1>
-                            <p className="text-neutral-500 text-lg md:text-xl max-w-xl mx-auto leading-relaxed">
-                                Tôi là DocuMind, đối tác kiến thức thông minh của bạn. Hãy tải tài liệu lên trang Quản trị và tôi sẽ giúp bạn trích xuất thông tin chi tiết ngay lập tức.
+                            <p className="text-neutral-500 text-lg leading-relaxed">
+                                I'm DocuMind, your intelligent knowledge partner. Upload documents in the Admin Dashboard and I'll help you extract insights instantly.
                             </p>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
                             {[
-                                { text: "Tóm tắt các ý chính", icon: "📝" },
-                                { text: "Những rủi ro được đề cập là gì?", icon: "⚠️" },
-                                { text: "Trích xuất dữ liệu tài chính", icon: "📊" },
-                                { text: "Soạn thảo phản hồi cho khách hàng", icon: "✉️" }
+                                { text: "Summarize key points", icon: <FileText size={18} /> },
+                                { text: "What are the risks?", icon: <Terminal size={18} /> },
+                                { text: "Extract financial data", icon: <LayoutDashboard size={18} /> },
+                                { text: "Draft a response", icon: <FileText size={18} /> }
                             ].map((item, idx) => (
                                 <button
                                     key={idx}
                                     onClick={() => onSendMessage(item.text)}
-                                    className="flex items-center gap-3 p-5 bg-white hover:bg-blue-50/50 border border-neutral-200 hover:border-blue-200 rounded-2xl transition-all shadow-sm hover:shadow-md group text-left"
+                                    className="flex items-center gap-3 p-4 bg-white hover:bg-neutral-50 border border-neutral-200 hover:border-primary-300 rounded-xl transition-all shadow-sm hover:shadow-md text-left group"
                                 >
-                                    <span className="text-2xl group-hover:scale-110 transition-transform duration-300">{item.icon}</span>
-                                    <span className="font-medium text-neutral-600 group-hover:text-blue-700">{item.text}</span>
+                                    <span className="text-neutral-400 group-hover:text-primary-600 transition-colors">{item.icon}</span>
+                                    <span className="font-medium text-neutral-700 group-hover:text-primary-700 transition-colors text-sm">{item.text}</span>
                                 </button>
                             ))}
                         </div>
@@ -71,7 +70,7 @@ const ChatArea = ({
 
                 {/* Message List */}
                 <div className="space-y-6 pb-4">
-                    <AnimatePresence>
+                    <AnimatePresence initial={false}>
                         {messages.map((msg, index) => (
                             <MessageBubble
                                 key={index}
@@ -88,13 +87,13 @@ const ChatArea = ({
                             animate={{ opacity: 1 }}
                             className="flex gap-4 max-w-4xl mx-auto w-full"
                         >
-                            <div className="w-10 h-10 rounded-full bg-surface border border-primary-200 text-primary-600 flex items-center justify-center shadow-sm">
-                                <Bot size={20} />
+                            <div className="w-8 h-8 rounded-full bg-white border border-neutral-200 text-primary-600 flex items-center justify-center shrink-0">
+                                <Bot size={16} />
                             </div>
-                            <div className="bg-surface border border-neutral-100 px-5 py-4 rounded-2xl rounded-tl-none shadow-sm flex items-center gap-1.5">
-                                <span className="w-2 h-2 bg-primary-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-                                <span className="w-2 h-2 bg-primary-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-                                <span className="w-2 h-2 bg-primary-400 rounded-full animate-bounce"></span>
+                            <div className="bg-white border border-neutral-200 px-4 py-3 rounded-xl rounded-tl-none shadow-sm flex items-center gap-1.5">
+                                <span className="w-1.5 h-1.5 bg-neutral-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                                <span className="w-1.5 h-1.5 bg-neutral-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                                <span className="w-1.5 h-1.5 bg-neutral-400 rounded-full animate-bounce"></span>
                             </div>
                         </motion.div>
                     )}
@@ -104,8 +103,8 @@ const ChatArea = ({
             </div>
 
             {/* Input Area */}
-            <div className="bg-gradient-to-t from-background via-background to-transparent pt-10">
-                <MessageInput onSend={onSendMessage} disabled={loading} />
+            <div className="bg-neutral-50/80 backdrop-blur-sm border-t border-neutral-200 pt-6">
+                <MessageInput onSend={onSendMessage} disabled={loading} placeholder="Ask about your documents..." />
             </div>
         </div>
     );

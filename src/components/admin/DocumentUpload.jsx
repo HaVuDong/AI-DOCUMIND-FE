@@ -83,10 +83,10 @@ const DocumentUpload = ({ onUploadSuccess }) => {
     return (
         <div className="w-full space-y-4">
             <div
-                className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer
+                className={`border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer group
           ${isDragging
-                        ? 'border-blue-500 bg-blue-50/10'
-                        : 'border-white/20 hover:border-white/40 hover:bg-white/5'
+                        ? 'border-primary-500 bg-primary-50'
+                        : 'border-neutral-300 hover:border-primary-400 hover:bg-neutral-50'
                     }
         `}
                 onDragOver={handleDragOver}
@@ -104,12 +104,12 @@ const DocumentUpload = ({ onUploadSuccess }) => {
                 />
 
                 <div className="flex flex-col items-center gap-3">
-                    <div className="p-3 bg-blue-500/10 rounded-full text-blue-400">
+                    <div className={`p-3 rounded-full transition-colors ${isDragging ? 'bg-primary-100 text-primary-600' : 'bg-neutral-100 text-neutral-500 group-hover:bg-primary-50 group-hover:text-primary-600'}`}>
                         <Upload size={24} />
                     </div>
                     <div>
-                        <p className="font-medium text-white/90">Nhấn hoặc kéo thả tệp để tải lên</p>
-                        <p className="text-sm text-white/50 mt-1">PDF, DOCX, TXT (Tối đa 10MB)</p>
+                        <p className="font-medium text-neutral-900">Click hoặc kéo thả file để tải lên</p>
+                        <p className="text-sm text-neutral-500 mt-1">PDF, DOCX, TXT (Tối đa 10MB)</p>
                     </div>
                 </div>
             </div>
@@ -120,7 +120,7 @@ const DocumentUpload = ({ onUploadSuccess }) => {
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
-                        className="flex items-center gap-2 text-red-400 text-sm bg-red-500/10 p-3 rounded-lg"
+                        className="flex items-center gap-2 text-red-600 text-sm bg-red-50 p-3 rounded-lg border border-red-200"
                     >
                         <AlertCircle size={16} />
                         <span>{error}</span>
@@ -133,13 +133,13 @@ const DocumentUpload = ({ onUploadSuccess }) => {
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="space-y-2 bg-white/5 rounded-xl p-4 border border-white/10"
+                        className="space-y-3"
                     >
-                        <div className="flex justify-between items-center mb-2">
-                            <h3 className="text-sm font-medium text-white/80">Tệp đã chọn ({files.length})</h3>
+                        <div className="flex justify-between items-center px-1">
+                            <h3 className="text-sm font-medium text-neutral-700">File đã chọn ({files.length})</h3>
                             <button
                                 onClick={() => setFiles([])}
-                                className="text-white/40 hover:text-white/60 text-xs"
+                                className="text-neutral-400 hover:text-red-500 text-xs font-medium transition-colors"
                             >
                                 Xóa tất cả
                             </button>
@@ -152,18 +152,20 @@ const DocumentUpload = ({ onUploadSuccess }) => {
                                     initial={{ opacity: 0, x: -10 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     exit={{ opacity: 0, x: 10 }}
-                                    className="flex items-center justify-between bg-white/5 p-2 rounded-lg"
+                                    className="flex items-center justify-between bg-neutral-50 p-3 rounded-lg border border-neutral-200 group hover:border-neutral-300 transition-colors"
                                 >
                                     <div className="flex items-center gap-3 overflow-hidden">
-                                        <FileText size={16} className="text-blue-400 shrink-0" />
-                                        <span className="text-sm text-white/80 truncate">{file.name}</span>
-                                        <span className="text-xs text-white/40 shrink-0">
-                                            {(file.size / 1024 / 1024).toFixed(2)} MB
-                                        </span>
+                                        <div className="p-1.5 bg-white rounded border border-neutral-200 text-primary-600">
+                                            <FileText size={14} />
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-medium text-neutral-700 truncate">{file.name}</p>
+                                            <p className="text-xs text-neutral-400">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                                        </div>
                                     </div>
                                     <button
                                         onClick={(e) => { e.stopPropagation(); removeFile(index); }}
-                                        className="p-1 hover:bg-white/10 rounded-full text-white/40 hover:text-red-400 transition-colors"
+                                        className="p-1.5 text-neutral-400 hover:text-red-500 hover:bg-neutral-100 rounded-md transition-colors opacity-0 group-hover:opacity-100"
                                     >
                                         <X size={14} />
                                     </button>
@@ -174,7 +176,7 @@ const DocumentUpload = ({ onUploadSuccess }) => {
                         <button
                             onClick={handleUpload}
                             disabled={uploading}
-                            className="w-full mt-4 bg-blue-600 hover:bg-blue-500 text-white font-medium py-2 rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full mt-2 bg-primary-600 hover:bg-primary-700 text-white font-medium py-2.5 rounded-lg flex items-center justify-center gap-2 transition-all shadow-sm active:shadow-none active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none"
                         >
                             {uploading ? (
                                 <>
@@ -184,7 +186,7 @@ const DocumentUpload = ({ onUploadSuccess }) => {
                             ) : (
                                 <>
                                     <Upload size={18} />
-                                    Tải lên {files.length} tệp
+                                    Tải lên {files.length} File
                                 </>
                             )}
                         </button>

@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/api';
-import { FileText, Trash2, Calendar, File, Loader2, CheckCircle } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { FileText, Trash2, Calendar, HardDrive, Search, AlertCircle, Loader2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const DocumentList = ({ refreshTrigger }) => {
-    const { isAdmin } = useAuth();
     const [documents, setDocuments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [deletingId, setDeletingId] = useState(null);
+    const { isAdmin } = useAuth();
+    const [searchTerm, setSearchTerm] = useState('');
 
     useEffect(() => {
         fetchDocuments();
@@ -19,46 +19,49 @@ const DocumentList = ({ refreshTrigger }) => {
         try {
             setLoading(true);
             const data = await adminService.getAllDocuments();
-            setDocuments(data || []);
+            setDocuments(data);
             setError(null);
         } catch (err) {
             console.error('Failed to fetch documents:', err);
-            setError('Could not load documents');
+            setError('Unable to load documents. Please check your connection.');
         } finally {
             setLoading(false);
         }
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm('Bạn có chắc chắn muốn xóa tài liệu này không? Hành động này sẽ xóa nó khỏi cơ sở tri thức.')) return;
+        if (!window.confirm('Are you sure you want to delete this document?')) return;
 
-        setDeletingId(id);
         try {
             await adminService.deleteDocument(id);
-            setDocuments(prev => prev.filter(doc => doc.id !== id));
+            setDocuments(documents.filter(doc => doc.id !== id));
         } catch (err) {
             console.error('Failed to delete document:', err);
-            alert('Không thể xóa tài liệu');
-        } finally {
-            setDeletingId(null);
+            alert('Failed to delete document');
         }
     };
 
+    const filteredDocs = documents.filter(doc =>
+        doc.filename.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
     if (loading && documents.length === 0) {
         return (
-            <div className="flex justify-center items-center py-12">
-                <Loader2 className="animate-spin text-blue-500" size={32} />
+            <div className="flex flex-col items-center justify-center h-64 text-neutral-400">
+                <Loader2 size={32} className="animate-spin mb-3 text-primary-500" />
+                <p>Đang tải tài liệu...</p>
             </div>
         );
     }
 
     if (error) {
         return (
-            <div className="bg-red-500/10 text-red-400 p-4 rounded-xl text-center">
-                {error}
+            <div className="flex flex-col items-center justify-center h-64 text-red-500 bg-red-50 rounded-xl border border-red-100">
+                <AlertCircle size={32} className="mb-2" />
+                <p>{error}</p>
                 <button
                     onClick={fetchDocuments}
-                    className="block mx-auto mt-2 text-sm underline hover:text-red-300"
+                    className="mt-4 px-4 py-2 bg-white border border-red-200 text-red-600 rounded-lg hover:bg-red-50 transition-colors text-sm font-medium shadow-sm"
                 >
                     Thử lại
                 </button>
@@ -66,79 +69,88 @@ const DocumentList = ({ refreshTrigger }) => {
         );
     }
 
-    if (documents.length === 0) {
-        return (
-            <div className="text-center py-12 text-white/40">
-                <File size={48} className="mx-auto mb-3 opacity-50" />
-                <p>Chưa có tài liệu nào được tải lên.</p>
-                <p className="text-sm mt-1">Tải lên tài liệu để bắt đầu xây dựng cơ sở tri thức của bạn.</p>
-            </div>
-        );
-    }
-
     return (
-        <div className="space-y-3">
-            <h3 className="text-lg font-semibold text-white/90 mb-4">Tài liệu đã tải lên ({documents.length})</h3>
-            <AnimatePresence>
-                {documents.map((doc) => (
-                    <motion.div
-                        key={doc.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        className="group bg-white/5 border border-white/10 rounded-xl p-4 flex items-center justify-between hover:bg-white/10 transition-colors"
-                    >
-                        <div className="flex items-center gap-4 overflow-hidden">
-                            <div className="p-2 bg-blue-500/10 rounded-lg text-blue-400">
-                                <FileText size={20} />
-                            </div>
-                            <div className="min-w-0">
-                                <h4 className="font-medium text-white/90 truncate">{doc.filename || doc.originalFilename}</h4>
-                                <div className="flex items-center gap-3 text-xs text-white/50 mt-1">
-                                    <span className="flex items-center gap-1">
-                                        <Calendar size={12} />
-                                        {doc.uploadDate ? new Date(doc.uploadDate).toLocaleDateString() : 'Vừa xong'}
-                                    </span>
-                                    <span>•</span>
-                                    <span>{doc.fileSizeFormatted || (doc.fileSize ? (doc.fileSize / 1024).toFixed(2) + ' KB' : 'Không xác định')}</span>
-                                    {doc.processed ? (
-                                        <>
-                                            <span>•</span>
-                                            <span className="flex items-center gap-1 text-green-500 font-medium">
-                                                <CheckCircle size={12} />
-                                                Sẵn sàng
-                                            </span>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <span>•</span>
-                                            <span className="flex items-center gap-1 text-amber-500 font-medium animate-pulse">
-                                                <Loader2 size={12} className="animate-spin" />
-                                                Đang xử lý
-                                            </span>
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
+        <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <h2 className="text-lg font-semibold text-neutral-900 flex items-center gap-2">
+                    <FileText size={20} className="text-primary-600" />
+                    Thư viện tài liệu
+                    <span className="bg-neutral-100 text-neutral-600 px-2 py-0.5 rounded-full text-xs font-medium border border-neutral-200">
+                        {documents.length}
+                    </span>
+                </h2>
 
-                        {isAdmin && (
-                            <button
-                                onClick={() => handleDelete(doc.id)}
-                                disabled={deletingId === doc.id}
-                                className="p-2 text-white/40 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors disabled:opacity-50"
-                                title="Xóa tài liệu"
-                            >
-                                {deletingId === doc.id ? (
-                                    <Loader2 size={18} className="animate-spin" />
-                                ) : (
-                                    <Trash2 size={18} />
-                                )}
-                            </button>
-                        )}
-                    </motion.div>
-                ))}
-            </AnimatePresence>
+                <div className="relative w-full sm:w-64">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={16} />
+                    <input
+                        type="text"
+                        placeholder="Tìm kiếm tài liệu..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full pl-9 pr-4 py-2 bg-white border border-neutral-200 rounded-lg text-sm text-neutral-800 placeholder:text-neutral-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none transition-all shadow-sm"
+                    />
+                </div>
+            </div>
+
+            {filteredDocs.length === 0 ? (
+                <div className="flex flex-col items-center justify-center h-64 text-neutral-400 border-2 border-dashed border-neutral-200 rounded-xl bg-neutral-50/50">
+                    <FileText size={48} className="mb-3 opacity-20" />
+                    <p className="font-medium">Không tìm thấy tài liệu</p>
+                    <p className="text-sm opacity-60">Hãy thử tìm từ khóa khác hoặc tải lên file mới.</p>
+                </div>
+            ) : (
+                <div className="overflow-hidden rounded-xl border border-neutral-200 shadow-sm bg-white">
+                    <div className="grid grid-cols-12 bg-neutral-50 border-b border-neutral-200 p-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+                        <div className="col-span-6 md:col-span-5 pl-2">Tên file</div>
+                        <div className="col-span-3 md:col-span-3">Ngày tải lên</div>
+                        <div className="col-span-3 md:col-span-2 text-right md:text-left">Kích thước</div>
+                        {isAdmin && <div className="hidden md:block md:col-span-2 text-right pr-2">Thao tác</div>}
+                    </div>
+
+                    <div className="divide-y divide-neutral-100 max-h-[500px] overflow-y-auto custom-scrollbar">
+                        <AnimatePresence>
+                            {filteredDocs.map((doc) => (
+                                <motion.div
+                                    key={doc.id}
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    className="grid grid-cols-12 p-3 items-center hover:bg-neutral-50 transition-colors group"
+                                >
+                                    <div className="col-span-6 md:col-span-5 flex items-center gap-3 pl-2 overflow-hidden">
+                                        <div className="p-2 bg-primary-50 text-primary-600 rounded-lg shrink-0">
+                                            <FileText size={18} />
+                                        </div>
+                                        <span className="font-medium text-neutral-700 truncate text-sm" title={doc.filename}>
+                                            {doc.filename}
+                                        </span>
+                                    </div>
+                                    <div className="col-span-3 md:col-span-3 text-sm text-neutral-500 flex items-center gap-1.5">
+                                        <Calendar size={12} className="shrink-0 opacity-50" />
+                                        <span className="truncate">
+                                            {new Date(doc.uploadDate).toLocaleDateString()}
+                                        </span>
+                                    </div>
+                                    <div className="col-span-3 md:col-span-2 text-sm text-neutral-500 text-right md:text-left font-mono">
+                                        {(doc.size / 1024).toFixed(0)} KB
+                                    </div>
+                                    {isAdmin && (
+                                        <div className="col-span-12 md:col-span-2 flex justify-end mt-2 md:mt-0 pr-2">
+                                            <button
+                                                onClick={() => handleDelete(doc.id)}
+                                                className="p-1.5 text-neutral-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+                                                title="Xóa tài liệu"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
+                                    )}
+                                </motion.div>
+                            ))}
+                        </AnimatePresence>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
